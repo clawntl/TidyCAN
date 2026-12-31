@@ -11,7 +11,7 @@ pub fn http() -> ureq::Agent {
             let tls = ureq::tls::TlsConfig::builder().root_certs(ureq::tls::RootCerts::PlatformVerifier).build();
             ureq::Agent::config_builder()
                 .tls_config(tls)
-                .user_agent(concat!("can-bench/", env!("CARGO_PKG_VERSION")))
+                .user_agent(concat!("tidycan/", env!("CARGO_PKG_VERSION")))
                 .timeout_connect(Some(std::time::Duration::from_secs(15)))
                 .build()
                 .new_agent()

@@ -3,13 +3,13 @@
 A device profile is a [TOML](https://toml.io) file that describes **your** CAN devices: which IDs
 carry which values, how your boards are numbered, which commands they understand, which values you
 drive with sliders, test **sequences** (small scripts), and the **cards** that make up the Device
-page. CAN Bench has no project-specific code: everything on that page comes from the profile.
+page. TidyCAN has no project-specific code: everything on that page comes from the profile.
 
 | File | What it is |
 |---|---|
 | [`bldc-driver.toml`](bldc-driver.toml) | Complete profile for [BLDC-Driver](https://github.com/clawntl/BLDC-Driver) motor drivers. It rebuilds that project's `cantest_gui.py` — motor cards, Auto test, Bus-off test, Settings window, plots — from the generic parts below. A good template. |
 
-**Try it without hardware:** start CAN Bench with `--demo`, pick *Demo bus* on the Connection
+**Try it without hardware:** start TidyCAN with `--demo`, pick *Demo bus* on the Connection
 page, click **Open**, then load `bldc-driver.toml` on the Device page. Two simulated boards answer.
 
 **Editing workflow:** keep the file open in your editor and click **⟳ Reload** on the Device page
@@ -63,7 +63,7 @@ id   = "0x010 + (n - 1) / 2"     # nodes 1 and 2 share 0x010, nodes 3 and 4 shar
 byte = "((n - 1) % 2) * 4"       # odd nodes use bytes 0-3, even nodes bytes 4-7
 ```
 
-A message whose `id` uses `n` exists once per node; a received frame tells CAN Bench which node sent it.
+A message whose `id` uses `n` exists once per node; a received frame tells TidyCAN which node sent it.
 
 ## `[bus]`
 
@@ -80,7 +80,7 @@ data_sample_point = 75.0     # default 75
 fd_frames = true             # default: true when data_bitrate is set
 ```
 
-With `fd_frames` on, the frames CAN Bench builds from the profile (commands, outputs, their stop
+With `fd_frames` on, the frames TidyCAN builds from the profile (commands, outputs, their stop
 values and everything a sequence sends) go out as CAN FD with bit-rate switch while the adapter is open
 in CAN FD mode; with the adapter open in classic mode they stay classic. The Device page has an
 **FD frames** switch for it, and a sequence can use `fd_frames(on)`. Received frames are decoded the
@@ -126,7 +126,7 @@ mux = { byte = 0 }   # byte 0 says which variant this frame is
 | `signals` | `[]` | The [signals](#signals) of a message without variants |
 | `mux = { byte = N }` | none | Byte N selects a variant (a "command byte" or "multiplexer") |
 | `[[message.variant]]` | none | `mux` = selector value, `name`, `signals`, optional `when = { byte, value }` = a second byte that must match too |
-| `length` | `8` | Frame length when CAN Bench **sends** this message (outputs) |
+| `length` | `8` | Frame length when TidyCAN **sends** this message (outputs) |
 | `fill` | `0` | Value of bytes no signal writes when sending |
 
 Messages are decoded in both directions: frames you send are decoded too, so you can show and plot

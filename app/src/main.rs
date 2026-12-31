@@ -33,10 +33,10 @@ fn main() -> eframe::Result<()> {
     let restart = app::Restart::default();
     let left = restart.clone();
     // Not `one_window`: two adapters are used from two windows.
-    let result = tidy_app::Start::new("CAN Bench", "can-bench")
+    let result = tidy_app::Start::new("TidyCAN", "tidycan")
         .size([1400.0, 880.0], [1100.0, 700.0])
         .icon(include_bytes!("../assets/icon-256.png"))
-        .running("CanBench.Running")
+        .running("TidyCAN.Running")
         .shot(shot)
         .run(move |cc| {
             tidy_ui::theme::install(&cc.egui_ctx);
@@ -45,7 +45,7 @@ fn main() -> eframe::Result<()> {
     // Only now, with the old window and its adapter closed.
     if let Some(updates) = restart.take() {
         if let Err(e) = updates.restart() {
-            eprintln!("can-bench: {e}");
+            eprintln!("tidycan: {e}");
         }
     }
     result

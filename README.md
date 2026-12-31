@@ -1,10 +1,10 @@
-# CAN Bench
+# TidyCAN
 
 **A fast, native CAN bus terminal, device dashboard and firmware updater for
 [CANable 2.5](https://github.com/clawntl/CANable-2.5-firmware-Slcan-and-Candlelight) adapters —
-built for robotics and embedded development.** Windows, Linux (including an Arch / CachyOS package) and macOS. Written in Rust.
+built for robotics and embedded development.** Windows and Linux (including an Arch / CachyOS package). Written in Rust.
 
-![CAN Bench Device page: two motor cards with state, flags and current sliders, STOP, velocity and current plots, event log](docs/images/device-dark.png)
+![TidyCAN Device page: two motor cards with state, flags and current sliders, STOP, velocity and current plots, event log](docs/images/device-dark.png)
 
 <sub>The Device page driving two <a href="https://github.com/clawntl/BLDC-Driver">BLDC-Driver</a>
 motor controllers (here the built-in simulator, `--demo`): a card per motor, STOP, live velocity and
@@ -43,12 +43,12 @@ come from one <a href="profiles/bldc-driver.toml">TOML file</a>.</sub>
 **Firmware updater**
 - Download the latest CANable 2.5 firmware release from
   [clawntl/CANable-2.5-firmware-Slcan-and-Candlelight](https://github.com/clawntl/CANable-2.5-firmware-Slcan-and-Candlelight/releases)
-  (the firmware fork CAN Bench is kept compatible with) and flash it over USB DFU, with verify
+  (the firmware fork TidyCAN is kept compatible with) and flash it over USB DFU, with verify
 - Enter/leave DFU mode from the app, back up the current firmware, disable a floating BOOT0 pin
 
 **Updates itself**
-- Checks GitHub for a new CAN Bench release at start; one click downloads and installs it
-  (Windows installer, portable zip/tarball, Arch and Debian packages, macOS app)
+- Checks GitHub for a new TidyCAN release at start; one click downloads and installs it
+  (Windows installer, portable zip/tarball, Arch and Debian packages)
 - Light and dark, like your desktop or as you choose
 
 <table>
@@ -72,16 +72,16 @@ come from one <a href="profiles/bldc-driver.toml">TOML file</a>.</sub>
 
 ## Quick start
 
-1. Download CAN Bench for your system from the
-   **[Releases](https://github.com/clawntl/can-bench/releases)** page:
+1. Download TidyCAN for your system from the
+   **[Releases](https://github.com/clawntl/TidyCAN/releases)** page:
    Windows `…-setup.exe` (or the portable zip), Arch / CachyOS `…-x86_64.pkg.tar.zst`
-   (`sudo pacman -U can-bench-*.pkg.tar.zst`), Debian / Ubuntu `…_amd64.deb`
-   (`sudo apt install ./can-bench_*.deb`), other Linux `…-linux-x64.tar.gz` plus the
-   [udev rules](packaging/linux/60-can-bench.rules), macOS `…-macos-*.zip` (right-click → Open the first time).
+   (`sudo pacman -U tidycan-*.pkg.tar.zst`), Debian / Ubuntu `…_amd64.deb`
+   (`sudo apt install ./tidycan_*.deb`), other Linux `…-linux-x64.tar.gz` plus the
+   [udev rules](packaging/linux/60-tidycan.rules).
 2. Plug in your CANable, pick the bit rate, click **Open adapter**.
 3. For your own protocol, write a [device profile](profiles/README.md) and load it on the **Device** page.
 
-**No adapter at hand?** Run `can-bench --demo`, open the *Demo bus*, and load
+**No adapter at hand?** Run `tidycan --demo`, open the *Demo bus*, and load
 [`profiles/bldc-driver.toml`](profiles/bldc-driver.toml) on the Device page.
 
 ## Documentation
@@ -132,14 +132,15 @@ the Auto test and Bus-off test scripts.
 
 ## Platform support
 
-| | Windows 10/11 | Linux (x64) | macOS 11+ (Apple Silicon, Intel) |
-|---|---|---|---|
-| Candlelight (USB) | ✔ WinUSB driver | ✔ udev rule; kernel `gs_usb` is detached while open | ✔ no driver |
-| Slcan (serial) | ✔ | ✔ `/dev/ttyACM*` | ✔ `/dev/cu.usbmodem*` |
-| Firmware update | ✔ | ✔ | ✔ |
+| | Windows 10/11 | Linux (x64) |
+|---|---|---|
+| Candlelight (USB) | ✔ WinUSB driver | ✔ udev rule; kernel `gs_usb` is detached while open |
+| Slcan (serial) | ✔ | ✔ `/dev/ttyACM*` |
+| Firmware update | ✔ | ✔ |
 
-All builds — Windows (with the installer), Linux (with the Arch and Debian packages) and both macOS builds — are compiled
-and unit-tested on every push by [GitHub Actions](.github/workflows/build.yml). The Linux and macOS builds have not been tested with real adapters yet — reports welcome.
+All builds — Windows (with the installer), Linux (with the Arch and Debian packages) — are compiled
+and unit-tested on every push by [GitHub Actions](.github/workflows/build.yml). The Linux builds have not been tested with real adapters yet — reports welcome.
+There are no downloads for macOS; the code still has what it needs there, untested, if you build it yourself.
 
 ## Building from source
 
@@ -157,12 +158,12 @@ Changes are listed in the [changelog](CHANGELOG.md).
 ## Credits
 
 - CANable 2.5 firmware and its protocol: [ElmüSoft](https://github.com/Elmue/CANable-2.5-firmware-Slcan-and-Candlelight);
-  CAN Bench uses the fork [clawntl/CANable-2.5-firmware-Slcan-and-Candlelight](https://github.com/clawntl/CANable-2.5-firmware-Slcan-and-Candlelight)
+  TidyCAN uses the fork [clawntl/CANable-2.5-firmware-Slcan-and-Candlelight](https://github.com/clawntl/CANable-2.5-firmware-Slcan-and-Candlelight)
 - Look, start-up, updates and installer: [tidy-kit](https://github.com/clawntl/tidy-kit)
 - GUI: [egui / eframe](https://github.com/emilk/egui) and [egui_plot](https://github.com/emilk/egui_plot); USB: [nusb](https://github.com/kevinmehall/nusb); scripting: [Rhai](https://rhai.rs)
 
 ## License
 
-CAN Bench is free software: you can redistribute it and/or modify it under the terms of the
+TidyCAN is free software: you can redistribute it and/or modify it under the terms of the
 [GNU Affero General Public License](LICENSE), version 3 or (at your option) any later version.
 It is distributed WITHOUT ANY WARRANTY; see the license for details.

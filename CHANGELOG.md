@@ -5,6 +5,10 @@ turns that heading into the new version, and the section becomes the release not
 
 ## Unreleased
 
+- **New name: TidyCAN.** CAN Bench is now called TidyCAN, to go with our other apps. Your settings, firmware files and
+  shortcuts come along, and device profiles work as before.
+- **Arch and CachyOS:** CAN Bench cannot install this update itself. Run `sudo pacman -U` with the `.pkg.tar.zst` file
+  once, and answer yes when pacman asks to remove `can-bench`.
 - **New look**, shared with our other apps: a list of pages at the left, one bar with the adapter's state at
   the bottom of every page, and light and dark colours that can follow your desktop.
 - **Settings** has the theme, the firmware folder and the updates. Updates can also offer previews or
@@ -21,8 +25,8 @@ turns that heading into the new version, and the section becomes the release not
   working; the bundled BLDC-Driver profile now needs this version.
 - The bus load is in the bar at the bottom instead of the trace (and in the log file, as before).
 - New: a **Debian / Ubuntu** package.
-- **Windows installer:** it is a new one. Versions up to 0.3.9 cannot start it by themselves: download
-  `can-bench-…-windows-x64-setup.exe` once and run it. It updates your installation and keeps your settings.
+- **Windows installer:** it is a new one, which updates your installation and keeps your settings.
+- **No more downloads for macOS.**
 
 ## v0.3.9 (2026-12-12)
 

@@ -1,8 +1,8 @@
-# CAN Bench user guide
+# TidyCAN user guide
 
 - [Installing](#installing)
 - [Finding your way](#finding-your-way)
-- [Updating CAN Bench](#updating-can-bench)
+- [Updating TidyCAN](#updating-tidycan)
 - [Connecting an adapter](#connecting-an-adapter)
 - [Traffic page](#traffic-page)
 - [Repeated frames](#repeated-frames)
@@ -16,33 +16,31 @@
 
 ## Installing
 
-Download the file for your system from the [Releases](https://github.com/clawntl/can-bench/releases) page.
+Download the file for your system from the [Releases](https://github.com/clawntl/TidyCAN/releases) page.
 
 | System | File | First start |
 |---|---|---|
-| Windows | `can-bench-…-windows-x64-setup.exe` | Run the installer (no admin rights needed; *install for all users* is offered too), then start CAN Bench from the Start menu |
-| Windows, portable | `can-bench-…-windows-x64.zip` | Unpack, run `can-bench.exe` |
-| Arch Linux / CachyOS | `can-bench-…-x86_64.pkg.tar.zst` | `sudo pacman -U can-bench-*.pkg.tar.zst` — installs the program, a menu entry and the udev rules; replug the adapter |
-| Debian / Ubuntu | `can-bench_…_amd64.deb` | `sudo apt install ./can-bench_*.deb`, the same as for Arch |
-| Other Linux (x64) | `can-bench-…-linux-x64.tar.gz` | Unpack, install the udev rules (below), then run `./can-bench` |
-| macOS (Apple Silicon / Intel) | `can-bench-…-macos-arm64.zip` / `…-macos-x64.zip` | The app is not notarised: right-click **CAN Bench.app → Open** the first time |
+| Windows | `tidycan-…-windows-x64-setup.exe` | Run the installer (no admin rights needed; *install for all users* is offered too), then start TidyCAN from the Start menu |
+| Windows, portable | `tidycan-…-windows-x64.zip` | Unpack, run `tidycan.exe` |
+| Arch Linux / CachyOS | `tidycan-…-x86_64.pkg.tar.zst` | `sudo pacman -U tidycan-*.pkg.tar.zst` — installs the program, a menu entry and the udev rules; replug the adapter |
+| Debian / Ubuntu | `tidycan_…_amd64.deb` | `sudo apt install ./tidycan_*.deb`, the same as for Arch |
+| Other Linux (x64) | `tidycan-…-linux-x64.tar.gz` | Unpack, install the udev rules (below), then run `./tidycan` |
 
-**Coming from version 0.3.9 or older with the Windows installer?** That version cannot start the new
-installer by itself: download it once from the Releases page and run it. It updates your installation in
-its folder and keeps your settings. Later updates work from inside CAN Bench again.
+**Coming from CAN Bench?** That was this app's name up to version 0.3.9. Its updater installs TidyCAN over it, and your
+settings, firmware files and periodic frames come along. Only on Arch / CachyOS does it stop: install the package once
+in a terminal with `sudo pacman -U`, and answer yes when pacman asks to remove `can-bench`.
 
 ### Drivers and permissions
 
 | | Candlelight firmware | Slcan firmware | Firmware update (DFU) |
 |---|---|---|---|
 | **Windows** | WinUSB (installed by the CANable firmware updater or [Zadig](https://zadig.akeo.ie)) | COM port, no driver | WinUSB for `0483:DF11` |
-| **Linux** | udev rule. CAN Bench detaches the kernel `gs_usb` driver while it has the adapter open | `/dev/ttyACM*`: udev rule, or be in the `dialout` group | udev rule |
-| **macOS** | none | `/dev/cu.usbmodem*` | none |
+| **Linux** | udev rule. TidyCAN detaches the kernel `gs_usb` driver while it has the adapter open | `/dev/ttyACM*`: udev rule, or be in the `dialout` group | udev rule |
 
-Linux udev rules (from the download, or [`packaging/linux/60-can-bench.rules`](../packaging/linux/60-can-bench.rules)):
+Linux udev rules (from the download, or [`packaging/linux/60-tidycan.rules`](../packaging/linux/60-tidycan.rules)):
 
 ```sh
-sudo cp 60-can-bench.rules /etc/udev/rules.d/
+sudo cp 60-tidycan.rules /etc/udev/rules.d/
 sudo udevadm control --reload && sudo udevadm trigger
 # then unplug and replug the adapter
 ```
@@ -54,21 +52,20 @@ at the bottom. **Open adapter** below the pages works from every page. The bar a
 the state of the bus, frames received, sent and acknowledged, the bus load, and the running sequence.
 
 **Settings → General** has the theme (*System* follows the light or dark mode of your desktop) and the
-folder with the firmware files; **Settings → Updates** has the updates of CAN Bench.
+folder with the firmware files; **Settings → Updates** has the updates of TidyCAN.
 
-## Updating CAN Bench
+## Updating TidyCAN
 
-CAN Bench asks GitHub for the latest release when it starts. When there is a newer one, **Settings** in the
+TidyCAN asks GitHub for the latest release when it starts. When there is a newer one, **Settings** in the
 list at the left gets a dot. **Settings → Updates** shows what is new and installs it, checks by hand,
 switches off the check at start, offers previews if you want them, and can install a certain version, also
-an older one. Everything that is sending stops first. What happens depends on how CAN Bench was installed:
+an older one. Everything that is sending stops first. What happens depends on how TidyCAN was installed:
 
 | Installed with | What Install does |
 |---|---|
-| Windows installer | Runs the new installer silently; CAN Bench closes and starts again |
-| Windows zip / Linux tar.gz | Replaces `can-bench(.exe)` in its folder, then **Restart now** |
+| Windows installer | Runs the new installer silently; TidyCAN closes and starts again |
+| Windows zip / Linux tar.gz | Replaces `tidycan(.exe)` in its folder, then **Restart now** |
 | Arch / CachyOS and Debian / Ubuntu packages | Installs the new package with `pkexec pacman` or `apt-get` (asks for your password), then **Restart now** |
-| macOS | Replaces `CAN Bench.app`, then **Restart now** |
 
 If the folder is not writable (for example a zip unpacked into `Program Files`), use the release page instead.
 `--no-update-check` skips the check at start for one run.
@@ -79,7 +76,7 @@ If the folder is not writable (for example a zip unpacked into `Program Files`),
 
 1. Plug in the CANable 2.5 adapter and choose it on the **Connection** page. The round arrow searches again.
    The card below shows the board and what it can do. **Identify** blinks its lights.
-2. **Speed:** set the bit rate and the sample point, for CAN FD also those of the data. CAN Bench calculates
+2. **Speed:** set the bit rate and the sample point, for CAN FD also those of the data. TidyCAN calculates
    the bit timing for the adapter's clock; if the exact sample point is not possible it tells you what it uses.
 3. **On the bus:** choose the **mode**: *Normal*, *Silent* (listen only, no ACK — safe for sniffing a running
    bus), *Loopback internal* (no bus needed) or *Loopback external*. The switches decide whether frames are sent
@@ -107,7 +104,7 @@ acknowledged by another node, the ID, the data and what it means. Warnings and e
 - **Search** finds an ID, a name or a value. **Pause** freezes the trace; the counters go on. Scrolled up, the
   trace stays where you are; **Newest** goes back to the end.
 - **Right-click a line** to send a frame like it, to find its ID everywhere, or to copy it.
-- **More** also has: identical frames only once, hide what CAN Bench itself repeats, save the trace, write
+- **More** also has: identical frames only once, hide what TidyCAN itself repeats, save the trace, write
   everything to a text file as it happens, and a **comment** line, handy for "motor started here".
 - The **Transmit** panel at the right can be hidden there too.
 
@@ -120,16 +117,16 @@ acknowledged by another node, the ID, the data and what it means. Warnings and e
 - The switch of a line starts it. Choose a line to edit its frame, name and interval (1 ms – 60 s) in the card
   above; it can also be sent once, copied and deleted there. Each line counts what it sent.
 - **Esc stops every line** (and every Device output), wherever you are in the window.
-- Timing runs in the adapter thread, not in the window, so it keeps going while CAN Bench is minimised.
+- Timing runs in the adapter thread, not in the window, so it keeps going while TidyCAN is minimised.
   With Slcan adapters expect a few ms of jitter, with Candlelight about 1 ms.
-- The list is saved automatically. Lines always start **off** after CAN Bench restarts.
+- The list is saved automatically. Lines always start **off** after TidyCAN restarts.
 
 ## Device page
 
 ![Device page: two BLDC-Driver motor cards, STOP, plots and the event log](images/device-light.png)
 
 The Device page is built from a **device profile** — a `.toml` file describing your protocol and
-the page itself (see the [profile reference](../profiles/README.md)). Load one on the page; CAN Bench remembers
+the page itself (see the [profile reference](../profiles/README.md)). Load one on the page; TidyCAN remembers
 it. The **Profile** menu loads another, reads the file again after you edit it, unloads it, forgets all values
 and starts the layout editor. It also says whether the Traffic page names frames, and whether the profile's
 commands, outputs and scripts are sent as CAN FD with bit-rate switch (that starts as the profile's `fd_frames`
@@ -178,7 +175,7 @@ A sequence runs as a script in the background; the page shows its name and progr
 ask you something (*OK / Cancel*), wait for you to do something ("unplug the CAN cable now…"), and
 change the node of the card it was started from (e.g. after you renumber a board).
 
-**No hardware?** Start CAN Bench with `--demo`: the adapter list gets a *Demo bus* with two simulated
+**No hardware?** Start TidyCAN with `--demo`: the adapter list gets a *Demo bus* with two simulated
 BLDC-Driver boards. Open it and load `profiles/bldc-driver.toml` — everything above works, including
 the Auto test.
 
@@ -203,16 +200,16 @@ The files are at the left, your adapter at the right, with one button for the ne
    button? It says so.)
 2. Choose the file. **Get the latest** downloads the `.dfu` files of the latest release of
    [clawntl/CANable-2.5-firmware-Slcan-and-Candlelight](https://github.com/clawntl/CANable-2.5-firmware-Slcan-and-Candlelight/releases),
-   the CANable 2.5 firmware CAN Bench is developed and tested with; **Add a file** takes a `.dfu`/`.bin`.
-   **The right file is chosen for you:** when the adapter runs a CANable 2.5 firmware, CAN Bench reads its
+   the CANable 2.5 firmware TidyCAN is developed and tested with; **Add a file** takes a `.dfu`/`.bin`.
+   **The right file is chosen for you:** when the adapter runs a CANable 2.5 firmware, TidyCAN reads its
    firmware type, board and processor as soon as you open this page (while the adapter is closed). The files
    that fit are under *For your adapter*: *Recommended* is the same type as now, *The other type* is the same
    board with the other firmware (Slcan = COM port, Candlelight = USB). The adapter is remembered by its serial
    number, so it is still recognised in DFU mode, and the next time you use it. Choosing a file yourself always
    wins; a warning appears if it is not made for the detected board or processor. An adapter that was already in
-   DFU mode when CAN Bench first saw it (BOOT button) cannot be recognised: choose the file for your board yourself.
+   DFU mode when TidyCAN first saw it (BOOT button) cannot be recognised: choose the file for your board yourself.
 3. Click **Flash firmware**. The flash is erased, written and verified, then the adapter restarts.
-   If the chosen file came from an older firmware release than the latest one on GitHub, CAN Bench
+   If the chosen file came from an older firmware release than the latest one on GitHub, TidyCAN
    asks first: **Download and flash** gets the new release and flashes the same file from it;
    **Flash this file anyway** keeps the old one.
 
@@ -235,23 +232,23 @@ The STM32 ROM bootloader cannot be overwritten, so a failed update can simply be
 | `--sequence NAME [--node N]` | Run a sequence once the adapter is open and the node has been heard (up to 3 s), so the script sees its status (node: default the first card's) |
 | `--command NAME [--node N]` | Send one command the same way; with `--exit` it prints the reply and the exit code says whether it was accepted (0) or refused / not answered (1) |
 | `--arg NAME=VALUE` | With `--sequence` / `--command`, repeatable: sets that argument (a number, or a drop-down's text: `--arg battery_type=Li-Ion`). An unknown name or a value out of range stops with exit code 2, and so does an adapter that is not open 5 s after the start |
-| `--exit` | With `--sequence` / `--command`: print the results and quit; exit code 0 = all checks passed, 1 = failed or aborted. Handy for a test station: `can-bench --profile p.toml --open --sequence "Auto test" --node 1 --exit` |
+| `--exit` | With `--sequence` / `--command`: print the results and quit; exit code 0 = all checks passed, 1 = failed or aborted. Handy for a test station: `tidycan --profile p.toml --open --sequence "Auto test" --node 1 --exit` |
 | `--file PATH` | With `--sequence`: the file a sequence's `pick_file` would ask for (for example the firmware image of **Update firmware**) |
 | `--yes` | With `--sequence`: answer OK to every question the sequence asks (`confirm`) |
 | `--device`, `--firmware`, `--settings`, `--periodic` | Start on the Device page / Firmware page / Settings / Traffic page |
 | `--look light`, `--look dark` | The theme for this run (`--dark` still works) |
-| `--no-update-check` | Do not ask GitHub for a new CAN Bench version at start |
+| `--no-update-check` | Do not ask GitHub for a new TidyCAN version at start |
 | `--updates` | Start on Settings → Updates and check for a new version |
 | `--board NAME --mcu NAME [--dfu]` | With `--demo --firmware`: show the page as if this adapter were plugged in (for the pictures) |
 | `--edit-layout`, `--popup TITLE` | Start in Edit layout mode / with a popup card open (used for these screenshots) |
 | `--screenshot FILE [--after SECONDS] [--click X,Y]` | Save a picture of the window and quit, without showing it. Clicks first if asked to (repeatable). `--shot-delay MS` still works |
 | `--autopilot` | Scripted demo session (with `--demo --profile profiles/bldc-driver.toml --open`) |
 
-On Windows CAN Bench is a windowed program, so PowerShell neither waits for it nor shows its output.
+On Windows TidyCAN is a windowed program, so PowerShell neither waits for it nor shows its output.
 For a test station, start it like this to wait, capture the report and get the exit code:
 
 ```powershell
-$p = Start-Process .\can-bench.exe -ArgumentList '--profile','bldc-driver.toml','--open','--sequence','Auto test','--node','1','--exit' -Wait -PassThru -RedirectStandardOutput result.txt
+$p = Start-Process .\tidycan.exe -ArgumentList '--profile','bldc-driver.toml','--open','--sequence','Auto test','--node','1','--exit' -Wait -PassThru -RedirectStandardOutput result.txt
 $p.ExitCode
 ```
 
@@ -259,23 +256,22 @@ $p.ExitCode
 
 | | Folder |
 |---|---|
-| Windows | `%APPDATA%\CanBench` |
-| macOS | `~/Library/Application Support/CanBench` |
-| Linux | `$XDG_DATA_HOME/CanBench` or `~/.local/share/CanBench` |
+| Windows | `%APPDATA%\TidyCAN` |
+| Linux | `$XDG_DATA_HOME/TidyCAN` or `~/.local/share/TidyCAN` |
 
 It holds `Firmware/` (downloaded and added firmware files), `periodic.json` (the periodic list),
 `profile.txt` (the last device profile) and `adapters.txt` (adapters seen on the Firmware page, to recognise them in DFU mode). The Device page layout is stored in the
 profile itself when you save it. The theme and the update options are in `settings.json`, in the same folder
-(on Linux in `~/.config/CanBench`). The first time, they are taken from the `theme.txt` and
+(on Linux in `~/.config/TidyCAN`). The first time, they are taken from the `theme.txt` and
 `update-check.txt` of older versions. The Windows uninstaller deletes the folder.
 
 ## Troubleshooting
 
 | Problem | Try |
 |---|---|
-| Linux: "permission denied" when opening | The udev rules are missing or old: install `60-can-bench.rules` (the Arch package does), delete an old `/etc/udev/rules.d/99-can-bench.rules`, run `sudo udevadm control --reload && sudo udevadm trigger`, replug the adapter. |
+| Linux: "permission denied" when opening | The udev rules are missing or old: install `60-tidycan.rules` (the Arch package does), delete an old `/etc/udev/rules.d/99-tidycan.rules`, run `sudo udevadm control --reload && sudo udevadm trigger`, replug the adapter. |
 | Adapter not listed | Click the round arrow on the Connection page. Windows: Candlelight needs the WinUSB driver. Linux: install the udev rules and replug. |
-| "Cannot claim the adapter" | Another program (or another CAN Bench window) has it open. On Linux, check nothing else uses `can0`. |
+| "Cannot claim the adapter" | Another program (or another TidyCAN window) has it open. On Linux, check nothing else uses `can0`. |
 | Frames are sent but never acknowledged (no check mark) | No other node on the bus, wrong baudrate, missing 120 Ω termination, or the adapter is in Silent mode. |
 | "Bus off" / error passive | Wrong baudrate or sample point, missing termination, CAN-H/CAN-L swapped. |
 | Profile does not load | The red message names the message, signal and field. Unknown keys are errors — check spelling. |
