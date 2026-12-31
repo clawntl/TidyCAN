@@ -31,15 +31,20 @@ impl Default for Settings {
     }
 }
 
-/// Firmware files, the periodic list and the last profile: `%APPDATA%\CanBench`,
-/// `~/.local/share/CanBench` or `~/Library/Application Support/CanBench`.
+/// The app was called CAN Bench before; what is in its folders comes along.
+fn folders() -> Folders {
+    Folders::new("TidyCAN").formerly("CanBench")
+}
+
+/// Firmware files, the periodic list and the last profile: `%APPDATA%\TidyCAN`,
+/// `~/.local/share/TidyCAN` or `~/Library/Application Support/TidyCAN`.
 pub fn data_dir() -> PathBuf {
-    Folders::new("CanBench").data().unwrap_or_else(|| PathBuf::from("CanBench"))
+    folders().data().unwrap_or_else(|| PathBuf::from("TidyCAN"))
 }
 
 /// The settings. The first time, those of versions before 0.4 are taken over.
 pub fn open() -> Store<Settings> {
-    let path = Folders::new("CanBench").settings().map(|d| d.join("settings.json"));
+    let path = folders().settings().map(|d| d.join("settings.json"));
     let new = path.as_ref().is_some_and(|p| !p.exists());
     let mut store = Store::open(path);
     if new {
@@ -65,7 +70,7 @@ mod tests {
 
     #[test]
     fn old_choices_are_kept() {
-        let dir = std::env::temp_dir().join(format!("can-bench-settings-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tidycan-settings-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         assert_eq!(before(&dir), Settings::default());
         std::fs::write(dir.join("theme.txt"), "dark").unwrap();

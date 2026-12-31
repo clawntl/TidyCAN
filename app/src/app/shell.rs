@@ -19,10 +19,10 @@ pub enum Section {
     Updates,
 }
 
-const PAGE: &str = "https://github.com/clawntl/can-bench";
+const PAGE: &str = "https://github.com/clawntl/TidyCAN";
 
 pub fn updates() -> Updates {
-    Updates::new("CAN Bench", update::App::new("clawntl/can-bench", "can-bench", env!("CARGO_PKG_VERSION")))
+    Updates::new("TidyCAN", update::App::new("clawntl/TidyCAN", "tidycan", env!("CARGO_PKG_VERSION")))
 }
 
 fn options(s: &Settings) -> Options {
@@ -168,12 +168,12 @@ impl App {
             });
         });
         tidy_ui::card(ui, Some("About"), |ui| {
-            tidy_ui::row(ui, "CAN Bench", concat!("Version ", env!("CARGO_PKG_VERSION"), ", AGPL-3.0-or-later"), |ui| {
+            tidy_ui::row(ui, "TidyCAN", concat!("Version ", env!("CARGO_PKG_VERSION"), ", AGPL-3.0-or-later"), |ui| {
                 if tidy_ui::button(ui, "View on GitHub", Button::Normal).clicked() {
                     self.browse(PAGE);
                 }
                 if tidy_ui::button(ui, "User guide", Button::Normal).clicked() {
-                    self.browse(concat!("https://github.com/clawntl/can-bench", "/blob/main/docs/user-guide.md"));
+                    self.browse(concat!("https://github.com/clawntl/TidyCAN", "/blob/main/docs/user-guide.md"));
                 }
             });
         });

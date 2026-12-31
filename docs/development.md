@@ -51,7 +51,7 @@ app/MECHANICS.md protocol constants the adapter code relies on, with sources
 | Crate | Does here |
 |---|---|
 | `tidy-ui` | theme, fonts, sidebar, status bar, cards, buttons, fields, dialogs |
-| `tidy-app` | the window, the `CanBench.Running` mutex, `--screenshot` |
+| `tidy-app` | the window, the `TidyCAN.Running` mutex, `--screenshot` |
 | `tidy-store` | `settings.json` and where files are kept |
 | `tidy-update-ui` | Settings → Updates, installing an update for each way of installing |
 | `tidy-pack`, `tidy-setup` | the release files and the Windows installer |
@@ -154,7 +154,7 @@ cd app
 cargo build
 P=../profiles/bldc-driver.toml
 D=../docs/images
-X="./target/debug/can-bench --demo --open --profile $P"
+X="./target/debug/tidycan --demo --open --profile $P"
 $X --autopilot --device --dark --after 7.5 --screenshot $D/device-dark.png
 $X --autopilot --device --look light --after 7.5 --screenshot $D/device-light.png
 $X --device --edit-layout --dark --after 2.5 --screenshot $D/edit-layout.png
@@ -162,8 +162,8 @@ $X --device --popup Settings --look light --after 4 --screenshot $D/settings-pop
 $X --device --popup Firmware --dark --after 4 --screenshot $D/firmware-popup.png
 $X --autopilot --periodic --look light --after 4 --screenshot $D/traffic-light.png
 $X --autopilot --periodic --dark --after 4 --screenshot $D/traffic-dark.png
-./target/debug/can-bench --demo --look light --after 2 --screenshot $D/connection-light.png
-./target/debug/can-bench --demo --firmware --board WeActStudioV2 --mcu STM32G431 --look light --after 2.5 --screenshot $D/firmware.png
+./target/debug/tidycan --demo --look light --after 2 --screenshot $D/connection-light.png
+./target/debug/tidycan --demo --firmware --board WeActStudioV2 --mcu STM32G431 --look light --after 2.5 --screenshot $D/firmware.png
 ```
 
 Point `APPDATA` (Windows) / `HOME` at an empty folder first if you do not want your own periodic
@@ -174,8 +174,8 @@ Firmware picture the downloaded files.
 
 [`.github/workflows/build.yml`](../.github/workflows/build.yml) calls
 [tidy-kit's workflow](https://github.com/clawntl/tidy-kit/blob/main/.github/workflows/app.yml). For every push
-and pull request it tests the app and makes all release files for Windows, Linux (on Ubuntu 22.04 for an older
-glibc) and macOS arm64/x64; they are in the run's artifacts. That never publishes anything.
+and pull request it tests the app and makes all release files for Windows and Linux (on Ubuntu 22.04 for an older
+glibc); they are in the run's artifacts. That never publishes anything.
 
 To release:
 
@@ -189,21 +189,19 @@ these files:
 
 | File | For |
 |---|---|
-| `can-bench-<v>-windows-x64-setup.exe` | Windows, installer (`tidy-setup`), per user by default |
-| `can-bench-<v>-windows-x64.zip`, `-linux-x64.tar.gz`, `-macos-arm64.zip`, `-macos-x64.zip` | portable, macOS |
-| `can-bench-<v>-1-x86_64.pkg.tar.zst` | Arch Linux, CachyOS |
-| `can-bench_<v>_amd64.deb` | Debian, Ubuntu |
+| `tidycan-<v>-windows-x64-setup.exe` | Windows, installer (`tidy-setup`), per user by default |
+| `tidycan-<v>-windows-x64.zip`, `-linux-x64.tar.gz` | portable |
+| `tidycan-<v>-1-x86_64.pkg.tar.zst` | Arch Linux, CachyOS |
+| `tidycan_<v>_amd64.deb` | Debian, Ubuntu |
 | `SHA256SUMS` | |
 
-What goes into them is in [`tidy.toml`](../tidy.toml); its `id`, `inno` and the mutex must not change, or
-updates no longer find the installed version. Up to 0.3.9 the installer was Inno Setup's: `inno` lets the new
-one take over such an installation, but those versions start it with options it does not know, so
-their users have to run it once themselves.
+What goes into them is in [`tidy.toml`](../tidy.toml); its `id`, `inno`, `formerly` and `running` must not
+change, or updates no longer find the installed version. The app was CAN Bench up to 0.3.9, with an installer from
+Inno Setup: `inno` and `formerly` let the new one take over such an installation.
 
 The network test (`cargo test -- --ignored`) downloads the latest firmware release.
 
-macOS builds are ad-hoc signed only (no Developer ID / notarisation), so users have to right-click →
-Open the first time.
+Nothing is built for macOS (`macos: false` in `build.yml`): GitHub's Macs are often not to be had for hours.
 
 ## Firmware
 

@@ -1,9 +1,9 @@
-# CAN Bench
+# TidyCAN
 
 Native CAN bus terminal, device dashboard and firmware updater for CANable 2.5 adapters
 (Candlelight over USB, Slcan over serial). Rust + egui/eframe, look and packaging by
 [tidy-kit](https://github.com/clawntl/tidy-kit). Windows, Linux (incl. Arch /
-CachyOS package) and macOS. Licensed AGPL-3.0-or-later.
+CachyOS package). It was called CAN Bench up to 0.3.9. Licensed AGPL-3.0-or-later.
 
 ## Build and test
 
@@ -23,7 +23,7 @@ To check Windows-only code from Linux: `cargo check --target x86_64-pc-windows-g
 (needs `gcc-mingw-w64-x86-64`).
 
 To see a UI change, take a screenshot instead of guessing (headless: wrap in `xvfb-run -a`):
-`./target/debug/can-bench --demo --open --profile ../profiles/bldc-driver.toml --device --after 3 --screenshot out.png`.
+`./target/debug/tidycan --demo --open --profile ../profiles/bldc-driver.toml --device --after 3 --screenshot out.png`.
 Other start flags (`--firmware`, `--updates`, `--look dark`, `--popup`, …) are listed in
 `docs/user-guide.md`; the commands that make `docs/images` are in `docs/development.md`.
 
@@ -51,11 +51,11 @@ See `docs/development.md` for the full map and the thread model. Key points:
 
 ## Coupling to watch
 
-- **`tidy.toml`** says what is packaged. Its `id`, `inno` and `running` find installed copies: never change
-  them. `CanBench.Running` is also in `main.rs`.
+- **`tidy.toml`** says what is packaged. Its `id`, `inno`, `formerly` and `running` have the old name and find
+  installed copies: never change them. `TidyCAN.Running` is also in `main.rs`.
 - **Firmware** comes from the fork `clawntl/CANable-2.5-firmware-Slcan-and-Candlelight`
   (latest release's `.dfu` assets, else its `Binary Files` folder). The protocol code lives in that
-  repo (`Rust/`), so firmware and protocol change together there; CAN Bench then updates the crate.
+  repo (`Rust/`), so firmware and protocol change together there; TidyCAN then updates the crate.
 - **Board names**: the firmware reports `ADAPTER_NAME` ("WeAct Studio v2"), files are named by
   `TARGET_BOARD` ("WeActStudioV2"). `fwmatch::board_key` (crate) compares them without spaces/case and has
   aliases for names that differ more ("MKS Makerbase V2.5" → `MakerbaseV25`); add one when the
@@ -63,8 +63,8 @@ See `docs/development.md` for the full map and the thread model. Key points:
 - **Board capabilities**: `boards` (crate) mirrors the firmware's `Firmware/settings.h` (CAN FD,
   transceiver limit, BOOT0 fix, channels, termination). The window hides or limits controls from it.
   It is updated in the firmware repo with the board; `photos.rs` here needs a photo for a new board.
-- **Icons**: `packaging/linux/can-bench.svg` is the source; `packaging/windows/can-bench.ico` (embedded
-  by `app/build.rs`), `packaging/macos/can-bench.icns` and `app/assets/icon-256.png` (window icon) are
+- **Icons**: `packaging/linux/tidycan.svg` is the source; `packaging/windows/tidycan.ico` (embedded
+  by `app/build.rs`), `packaging/macos/tidycan.icns` and `app/assets/icon-256.png` (window icon) are
   rendered from it.
 
 ## Releases

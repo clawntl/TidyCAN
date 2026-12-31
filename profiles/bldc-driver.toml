@@ -1,9 +1,9 @@
-# CAN Bench device profile for BLDC-Driver boards (github.com/clawntl/BLDC-Driver),
+# TidyCAN device profile for BLDC-Driver boards (github.com/clawntl/BLDC-Driver),
 # CAN protocol 11 / firmware 1.12 (Firmware/include/can_protocol.h, docs/can-protocol.md).
 # Boards with older firmware (protocol 3+) work too: fields they don't send are skipped,
 # and commands they don't know are answered with a NACK (shown in red in the log).
 #
-# Open it in CAN Bench (github.com/clawntl/can-bench) on the Device page. It replaces the
+# Open it in TidyCAN (github.com/clawntl/TidyCAN) on the Device page. It replaces the
 # archived Python tools (Firmware/tools/archive/can_test): two motor cards (node chosen per
 # card), Start FOC / Send / current slider with presets, Auto test and Bus-off test, Info,
 # a Settings window (node, invert, alignment, current loop, anti-cogging, battery, the motor
@@ -14,7 +14,7 @@
 
 name = "BLDC-Driver (protocol 11)"
 
-# Opened with CAN FD ticked, CAN Bench sends the profile's frames as FD with bit-rate switch
+# Opened with CAN FD ticked, TidyCAN sends the profile's frames as FD with bit-rate switch
 # and boards with firmware 1.9+ answer in FD (docs/can-protocol.md#can-fd-protocol-9).
 # Opened in classic mode, everything is classic CAN 2.0, as with older firmware.
 [bus]

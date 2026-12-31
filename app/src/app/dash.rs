@@ -238,7 +238,7 @@ impl App {
                             self.load_dialog(acts);
                         }
                         if tidy_ui::button(ui, "How to write one", Button::Quiet).clicked() {
-                            self.browse("https://github.com/clawntl/can-bench/blob/main/profiles/README.md");
+                            self.browse("https://github.com/clawntl/TidyCAN/blob/main/profiles/README.md");
                         }
                     });
                     ui.add_space(12.0);
@@ -1312,7 +1312,7 @@ impl App {
             // as high with every tab
             let tabs = widgets::has_tabs(&card.widgets);
             let most = middle.height() - 210.0;
-            let window = egui::Window::new(title).id(egui::Id::unique(("can_bench_popup", title))).frame(look::floating(ctx)).title_bar(false).resizable([true, false]);
+            let window = egui::Window::new(title).id(egui::Id::unique(("tidycan_popup", title))).frame(look::floating(ctx)).title_bar(false).resizable([true, false]);
             window.default_width(600.0).min_width(440.0).pivot(egui::Align2::CENTER_CENTER).default_pos(middle.center()).show(ctx, |ui| {
                 ui.horizontal(|ui| {
                     ui.set_min_height(size::CONTROL);
