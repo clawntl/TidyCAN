@@ -5,6 +5,8 @@ turns that heading into the new version, and the section becomes the release not
 
 ## Unreleased
 
+## v0.4.0 (2026-12-31)
+
 - **New name: TidyCAN.** CAN Bench is now called TidyCAN, to go with our other apps. Your settings, firmware files and
   shortcuts come along, and device profiles work as before.
 - **Arch and CachyOS:** CAN Bench cannot install this update itself. Run `sudo pacman -U` with the `.pkg.tar.zst` file
