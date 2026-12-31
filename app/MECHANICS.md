@@ -1,4 +1,4 @@
-# CAN Bench – mechanics sheet
+# TidyCAN – mechanics sheet
 
 Sources:
 - **FW** = CANable 2.5 firmware source (github.com/Elmue/CANable-2.5-firmware-Slcan-and-Candlelight), files named below.

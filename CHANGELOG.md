@@ -1,9 +1,32 @@
 # Changelog
 
-Write changes under **Unreleased** as you make them. Releasing (Actions → Release → Run workflow)
+Write changes under **Unreleased** as you make them. Releasing (Actions → Build → Run workflow)
 turns that heading into the new version, and the section becomes the release notes on GitHub.
 
 ## Unreleased
+
+- **New name: TidyCAN.** CAN Bench is now called TidyCAN, to go with our other apps. Your settings, firmware files and
+  shortcuts come along, and device profiles work as before.
+- **Arch and CachyOS:** CAN Bench cannot install this update itself. Run `sudo pacman -U` with the `.pkg.tar.zst` file
+  once, and answer yes when pacman asks to remove `can-bench`.
+- **New look**, shared with our other apps: a list of pages at the left, one bar with the adapter's state at
+  the bottom of every page, and light and dark colours that can follow your desktop.
+- **Settings** has the theme, the firmware folder and the updates. Updates can also offer previews or
+  install a certain version.
+- **New pages.** *Connection* has the adapter and how the bus is. *Traffic* has the trace, now in columns and with a
+  search, one line per ID, and sending and repeating frames at the right. Right-click a line to send one like it.
+  *Firmware* shows the files that fit your adapter first, and one button for the next step.
+- **Device page:** settings windows are calm lines in tabs. A **Set** button is there only for what you changed,
+  next to the value the board has now, and a bar at the bottom says what is not saved. Cards have their main
+  buttons in the title, values with small curves, and details that stay out of the way. Plots show the latest
+  values; click a name to hide its line. **Stop all** is always at the top.
+- **Device profiles** can use all of that: new widgets `setting`, `tabs`, `section`, `details` and `values`, a
+  `header` and `footer` for cards, `icon` and `primary` for buttons, `only_set` for flags. Profiles you have keep
+  working; the bundled BLDC-Driver profile now needs this version.
+- The bus load is in the bar at the bottom instead of the trace (and in the log file, as before).
+- New: a **Debian / Ubuntu** package.
+- **Windows installer:** it is a new one, which updates your installation and keeps your settings.
+- **No more downloads for macOS.**
 
 ## v0.3.9 (2026-12-12)
 

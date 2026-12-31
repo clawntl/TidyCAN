@@ -59,7 +59,7 @@ mod tests {
 
     #[test]
     fn remembers_on_disk() {
-        let path = std::env::temp_dir().join(format!("can-bench-known-{}.txt", std::process::id()));
+        let path = std::env::temp_dir().join(format!("tidycan-known-{}.txt", std::process::id()));
         let d = Detected { kind: "Candlelight".into(), board: "WeAct Studio v2".into(), mcu: "STM32G431".into() };
         Known::load(&path).remember("207A36B35143", &d);
         assert_eq!(Known::load(&path).get("207A36B35143"), Some(&d));

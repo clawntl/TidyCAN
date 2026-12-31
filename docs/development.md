@@ -15,10 +15,20 @@ Linux needs `pkg-config libudev-dev libxkbcommon-dev libwayland-dev libxcb-rende
 
 ```
 app/src/
-  main.rs        window setup, command-line flags
-  app.rs         the window: CAN Terminal + Firmware pages, periodic list UI
+  main.rs        starts the window (tidy-app)
+  app.rs         the window's state and logic, command-line flags
+  app/shell.rs   list of pages, status bar, Settings and updates
+  app/connection.rs  Connection page: adapter, speed, mode, filter
+  app/traffic.rs   Traffic page: trace, ID table, sending, repeated frames
+  app/trace.rs     the lines of the trace: limit, search, acknowledgements
+  app/firmware.rs  Firmware page
   app/devtab.rs  Device page state: profile, decoded signals, nodes, outputs, commands, sequences
   app/dash.rs    Device page UI: cards in columns, widgets, edit-layout drag and drop, popups, plots
+  app/widgets.rs   widgets that lay out others (setting, tabs, section, details) and the strip of values
+  app/ink.rs     colours that a profile names, and those of plotted lines
+  look.rs        small controls tidy-ui does not have, drawn with its theme
+  settings.rs    theme and update options (tidy-store), folder names
+  net.rs         HTTP client for firmware downloads
   periodic.rs    TxSpec (what the user typed), the saved periodic list, the Scheduler
   profile.rs     device profiles: TOML schema, expressions, decoder, encoder, command builder,
                  card/widget/layout/sequence definitions and their validation
@@ -26,15 +36,33 @@ app/src/
   device.rs      adapter discovery and the worker threads (Candlelight, Slcan, demo, firmware tasks)
   photos.rs      adapter photos for the Firmware page (app/assets/adapters, backgrounds removed)
   fwmatch.rs     adapters remembered across DFU mode by serial number (matching is in the crate)
-  update.rs      in-app updates from the latest GitHub release (per installation type)
   sim.rs         the --demo bus: two simulated BLDC-Driver nodes
 profiles/        device profiles and the profile format reference
-tools/           bump_version.py (used by the Release workflow)
-packaging/       udev rules, .desktop file and icon (Linux), PKGBUILD (Arch), Inno Setup script (Windows),
-                 Info.plist (macOS .app)
+tidy.toml        what goes into the installer and the packages, made by tidy-kit's tidy-pack
+packaging/       icons and the udev rules
 docs/            user guide, these notes, screenshots
 app/MECHANICS.md protocol constants the adapter code relies on, with sources
 ```
+
+### The look: tidy-kit
+
+[tidy-kit](https://github.com/clawntl/tidy-kit) is shared by all our apps, so that they look and work alike:
+
+| Crate | Does here |
+|---|---|
+| `tidy-ui` | theme, fonts, sidebar, status bar, cards, buttons, fields, dialogs |
+| `tidy-app` | the window, the `TidyCAN.Running` mutex, `--screenshot` |
+| `tidy-store` | `settings.json` and where files are kept |
+| `tidy-update-ui` | Settings → Updates, installing an update for each way of installing |
+| `tidy-pack`, `tidy-setup` | the release files and the Windows installer |
+
+No colours, fonts or sizes in the pages: a test in `main.rs` checks it. What the kit lacks (ticks, sliders
+with units, number fields, tags, banners, floating windows) is in `look.rs`, drawn from the kit's theme.
+Popups and questions of the Device page are floating windows, not the kit's dialogs: a dialog blocks
+the page behind it, and **STOP** must stay within reach.
+
+`cargo update -p tidy-ui` takes the newest kit from its `main`. To build against a local checkout, use a
+`[patch]` in `app/.cargo/config.toml` (not committed), like for the protocol crate.
 
 ### Protocol crate
 
@@ -115,7 +143,7 @@ The format reference is [`profiles/README.md`](../profiles/README.md); keep it i
 sequences) and every complete example in the README, so a broken example fails `cargo test`.
 
 The `--demo` simulator (`sim.rs`) implements enough of BLDC-Driver to run the whole profile,
-including the Auto test (`--sequence "Auto test" --exit` passes 20/20 against it).
+including the Auto test (`--sequence "Auto test" --exit` passes 21/21 against it).
 
 ## Screenshots
 
@@ -126,62 +154,54 @@ cd app
 cargo build
 P=../profiles/bldc-driver.toml
 D=../docs/images
-./target/debug/can-bench --demo --open --autopilot --profile $P --device --dark --shot-delay 7500 --screenshot $D/device-dark.png
-./target/debug/can-bench --demo --open --autopilot --profile $P --device        --shot-delay 7500 --screenshot $D/device-light.png
-./target/debug/can-bench --demo --open --profile $P --device --edit-layout --dark --shot-delay 2500 --screenshot $D/edit-layout.png
-./target/debug/can-bench --demo --open --profile $P --device --popup Settings --sequence "Read settings" --node 1 --shot-delay 3000 --screenshot $D/settings-popup.png
-./target/debug/can-bench --demo --open --autopilot --profile $P --periodic --shot-delay 4000 --screenshot $D/terminal-light.png
-./target/debug/can-bench --firmware --shot-delay 2500 --screenshot $D/firmware.png
+X="./target/debug/tidycan --demo --open --profile $P"
+$X --autopilot --device --dark --after 7.5 --screenshot $D/device-dark.png
+$X --autopilot --device --look light --after 7.5 --screenshot $D/device-light.png
+$X --device --edit-layout --dark --after 2.5 --screenshot $D/edit-layout.png
+$X --device --popup Settings --look light --after 4 --screenshot $D/settings-popup.png
+$X --device --popup Firmware --dark --after 4 --screenshot $D/firmware-popup.png
+$X --autopilot --periodic --look light --after 4 --screenshot $D/traffic-light.png
+$X --autopilot --periodic --dark --after 4 --screenshot $D/traffic-dark.png
+./target/debug/tidycan --demo --look light --after 2 --screenshot $D/connection-light.png
+./target/debug/tidycan --demo --firmware --board WeActStudioV2 --mcu STM32G431 --look light --after 2.5 --screenshot $D/firmware.png
 ```
 
 Point `APPDATA` (Windows) / `HOME` at an empty folder first if you do not want your own periodic
-list, theme or firmware folder paths in the pictures.
+list, theme or firmware folder paths in the pictures. The Traffic pictures need a few repeated frames in it, the
+Firmware picture the downloaded files.
 
 ## Releases
 
-[`.github/workflows/build.yml`](../.github/workflows/build.yml) runs for every push and pull
-request: it tests and builds Windows (zip **and** Inno Setup installer), Linux (tar.gz, on Ubuntu
-22.04 for an older glibc), the Arch package (`makepkg` in an `archlinux:base-devel` container, then
-installed with `pacman -U` as a check) and macOS arm64/x64. Pushes to `main` never publish anything;
-pushes to other branches publish their build as a pre-release `test-<branch>` (replaced on every push),
-so it can be downloaded without signing in to GitHub. Pre-releases are never "latest": the in-app
-updater does not offer them.
+[`.github/workflows/build.yml`](../.github/workflows/build.yml) calls
+[tidy-kit's workflow](https://github.com/clawntl/tidy-kit/blob/main/.github/workflows/app.yml). For every push
+and pull request it tests the app and makes all release files for Windows and Linux (on Ubuntu 22.04 for an older
+glibc); they are in the run's artifacts. That never publishes anything.
 
 To release:
 
 1. Write what changed under `## Unreleased` in [`CHANGELOG.md`](../CHANGELOG.md) (best as you go).
-2. Actions tab → **Release** → *Run workflow*, pick **patch**, **minor** or **major** (or *none* to
+2. Actions tab → **Build** → *Run workflow*, pick **patch**, **minor** or **major** (or *none* to
    release the version in `app/Cargo.toml` as it is).
 
-[`release.yml`](../.github/workflows/release.yml) runs [`tools/bump_version.py`](../tools/bump_version.py)
-(raises the version in `app/Cargo.toml` and `Cargo.lock`, turns `## Unreleased` into
-`## vX.Y.Z (date)`), commits that to `main`, and calls `build.yml` with the new commit. Because the
-tag `vX.Y.Z` does not exist yet, that run's last job publishes the release: the changelog section
-as notes, a downloads table, and these files:
+That raises the version in `app/Cargo.toml` and `Cargo.lock`, turns `## Unreleased` into
+`## vX.Y.Z (date)`, commits that to `main` and publishes the release with the changelog section as notes and
+these files:
 
-| File | Made by |
+| File | For |
 |---|---|
-| `can-bench-<v>-windows-x64-setup.exe` | Inno Setup, [`packaging/windows/can-bench.iss`](../packaging/windows/can-bench.iss) (per-user install by default) |
-| `can-bench-<v>-windows-x64.zip`, `-linux-x64.tar.gz`, `-macos-arm64.zip`, `-macos-x64.zip` | the build matrix |
-| `can-bench-<v>-1-x86_64.pkg.tar.zst` | [`packaging/arch/PKGBUILD`](../packaging/arch/PKGBUILD), which builds the checked-out repository |
-| `SHA256SUMS.txt` | |
+| `tidycan-<v>-windows-x64-setup.exe` | Windows, installer (`tidy-setup`), per user by default |
+| `tidycan-<v>-windows-x64.zip`, `-linux-x64.tar.gz` | portable |
+| `tidycan-<v>-1-x86_64.pkg.tar.zst` | Arch Linux, CachyOS |
+| `tidycan_<v>_amd64.deb` | Debian, Ubuntu |
+| `SHA256SUMS` | |
 
-`python3 tools/bump_version.py patch` works locally too, if you want to bump in a normal commit.
+What goes into them is in [`tidy.toml`](../tidy.toml); its `id`, `inno`, `formerly` and `running` must not
+change, or updates no longer find the installed version. The app was CAN Bench up to 0.3.9, with an installer from
+Inno Setup: `inno` and `formerly` let the new one take over such an installation.
 
-**Caches:** one Rust cache per target (`Swatinem/rust-cache`, `shared-key`); only `main` saves it,
-branches and pull requests restore main's. Tests run with `--release` so they reuse the release
-build's compiled dependencies. The Arch job caches cargo's downloads and makepkg's `src/target`.
+The network test (`cargo test -- --ignored`) downloads the latest firmware release.
 
-The **in-app updater** (`update.rs`) reads `releases/latest` of `clawntl/can-bench` and picks the
-asset by its file-name ending, so keep the names above. It tells installations apart by where the
-program is: `unins000.exe` next to it = Windows installer, under `/usr` = Arch package, inside a
-`.app` = macOS bundle, otherwise portable. For the installer it runs the setup with `/VERYSILENT`
-(`/CURRENTUSER` or `/ALLUSERS` as before, log in `%TEMP%\can-bench-setup.log`) and exits; the setup
-waits until the `CanBench.Running` mutex is gone, replaces the program and starts it again.
-Network tests (`cargo test -- --ignored`) download the latest release and the firmware.
-
-macOS builds are ad-hoc signed only (no Developer ID / notarisation), so users have to right-click →
-Open the first time.
+Nothing is built for macOS (`macos: false` in `build.yml`): GitHub's Macs are often not to be had for hours.
 
 ## Firmware
 

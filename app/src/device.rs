@@ -174,8 +174,8 @@ fn open_dfu(dev: &nusb::Device) -> Result<dfu::Dfu, String> {
 pub fn linux_permission_hint(err: &str) -> &'static str {
     let denied = err.contains("ermission denied") || err.contains("errno 13") || err.contains("EACCES");
     if cfg!(target_os = "linux") && denied {
-        " Linux does not let you use this adapter yet: install CAN Bench's udev rules \
-         (60-can-bench.rules: the Arch package does this, otherwise copy it to /etc/udev/rules.d/), \
+        " Linux does not let you use this adapter yet: install TidyCAN's udev rules \
+         (60-tidycan.rules: the Arch package does this, otherwise copy it to /etc/udev/rules.d/), \
          then unplug and replug the adapter. See the user guide, \"Drivers and permissions\"."
     } else {
         ""
@@ -634,7 +634,7 @@ fn run_slcan(cfg: &OpenConfig, crx: &Receiver<Cmd>, send: &dyn Fn(Ev)) -> Result
 fn run_demo(cfg: &OpenConfig, crx: &Receiver<Cmd>, send: &dyn Fn(Ev)) -> Result<(), String> {
     let mut sim = crate::sim::Sim::new();
     let desc = format!("Demo bus, {} baud (simulated)", timing::fmt_baud(cfg.nominal.0 as f64));
-    send(Ev::Info("Demo bus: nodes 1 and 2 run a simulated BLDC-Driver (protocol 4). Load profiles/bldc-driver.toml on the Device page.".into()));
+    send(Ev::Info("Demo bus: nodes 1 and 2 run a simulated BLDC-Driver (protocol 11). Load profiles/bldc-driver.toml on the Device page.".into()));
     send(Ev::Opened { fd: cfg.data.is_some(), desc });
     let mut sched = Scheduler::default();
     let mut out: Vec<(CanFrame, Option<usize>)> = Vec::new();
@@ -918,11 +918,11 @@ fn fw_task(task: FwTask, log: &dyn Fn(String, u8), prog: &dyn Fn(f32, String)) -
     }
 }
 
-/// Firmware source: CAN Bench's own CANable 2.5 firmware repository, so firmware and app stay compatible.
+/// Firmware source: TidyCAN's own CANable 2.5 firmware repository, so firmware and app stay compatible.
 pub const FIRMWARE_REPO: &str = "clawntl/CANable-2.5-firmware-Slcan-and-Candlelight";
 
 fn github_json(url: &str) -> Result<serde_json::Value, String> {
-    let body = crate::update::http()
+    let body = crate::net::http()
         .get(url)
         .header("Accept", "application/vnd.github+json")
         .call()
@@ -995,7 +995,7 @@ fn download_latest(dir: &PathBuf, log: &dyn Fn(String, u8), prog: &dyn Fn(f32, S
     let n = files.len();
     for (i, (name, url)) in files.iter().enumerate() {
         prog(i as f32 / n as f32, format!("Downloading {name}"));
-        let bytes = crate::update::http()
+        let bytes = crate::net::http()
             .get(url)
             .call()
             .map_err(|e| format!("Download of {name} failed: {e}"))?
@@ -1023,7 +1023,7 @@ mod net_tests {
     #[test]
     #[ignore = "needs network"]
     fn download_firmware_from_fork() {
-        let dir = std::env::temp_dir().join("can-bench-fw-test");
+        let dir = std::env::temp_dir().join("tidycan-fw-test");
         super::download_latest(&dir, &|s, _| println!("{s}"), &|_, _| {}).unwrap();
         let names: Vec<String> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect();
         assert!(names.len() >= 18);
